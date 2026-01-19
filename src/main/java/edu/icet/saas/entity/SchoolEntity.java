@@ -1,13 +1,14 @@
 package edu.icet.saas.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @NoArgsConstructor
-@AllArgsConstructor
-@Data
+@Getter
+@Setter
 @Entity
 @Table(name = "schools")
 public class SchoolEntity {
@@ -18,4 +19,7 @@ public class SchoolEntity {
     private String address;
     private String cityId;
     private String provinceId;
+
+    @OneToMany(mappedBy = "school", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<StudentEntity> students = new ArrayList<>();
 }

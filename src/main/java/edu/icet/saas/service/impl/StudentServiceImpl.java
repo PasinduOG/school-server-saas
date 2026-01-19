@@ -1,12 +1,12 @@
 package edu.icet.saas.service.impl;
 
 import edu.icet.saas.dto.StudentDto;
-import edu.icet.saas.entity.StudentEntity;
+import edu.icet.saas.exception.StudentNotFoundException;
+import edu.icet.saas.mapper.StudentMapper;
 import edu.icet.saas.repository.StudentRepository;
 import edu.icet.saas.service.StudentService;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
-import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -18,36 +18,35 @@ import java.util.UUID;
 public class StudentServiceImpl implements StudentService {
 
     private final StudentRepository repository;
-    private final ModelMapper modelMapper;
+    private final StudentMapper studentMapper;
 
     @Override
-    public void addStudent(StudentDto studentDto) {
-        repository.save(modelMapper.map(studentDto, StudentEntity.class));
+    public void add(StudentDto studentDto) {
+        repository.save(studentMapper.toEntity(studentDto));
     }
 
     @Override
-    public boolean updateStudent(StudentDto studentDto, UUID uuid) {
-        if(repository.existsById(uuid)) return false;
+    public void update(StudentDto studentDto, UUID uuid) throws StudentNotFoundException {
+        if (!repository.existsById(uuid)) throw new StudentNotFoundException("Student not found to update!");
         studentDto.setId(uuid);
-        repository.save(modelMapper.map(studentDto, StudentEntity.class));
-        return true;
+        repository.save(studentMapper.toEntity(studentDto));
     }
 
     @Override
-    public boolean deleteStudent(UUID uuid) {
-        if(repository.existsById(uuid)) return false;
+    public void delete(UUID uuid) throws StudentNotFoundException {
+        if (!repository.existsById(uuid)) throw new StudentNotFoundException("Student not found to delete!");
         repository.deleteById(uuid);
-        return true;
     }
 
     @Override
-    public StudentDto getStudent(UUID uuid) {
-        return modelMapper.map(repository.findById(uuid), StudentDto.class);
+    public StudentDto getById(UUID uuid) throws StudentNotFoundException {
+        return studentMapper.toDto(repository.findById(uuid)
+                .orElseThrow(() -> new StudentNotFoundException("Student not found")));
     }
 
     @Override
-    public Page<@NotNull StudentDto> getAllStudents(Pageable pageable) {
+    public Page<@NotNull StudentDto> getAll(Pageable pageable) {
         return repository.findAll(pageable)
-                .map(studentEntity -> modelMapper.map(studentEntity, StudentDto.class));
+                .map(studentMapper::toDto);
     }
 }

@@ -1,18 +1,19 @@
 package edu.icet.saas.service;
 
 import edu.icet.saas.dto.SchoolDto;
+import edu.icet.saas.exception.SchoolNotFoundException;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 public interface SchoolService {
-    void addSchool(SchoolDto schoolDto);
+    void add(SchoolDto schoolDto);
 
-    boolean updateSchool(SchoolDto schoolDto, int id);
+    void update(SchoolDto schoolDto, int id) throws SchoolNotFoundException;
 
-    boolean deleteSchool(int id);
+    void delete(int id) throws SchoolNotFoundException;
 
-    SchoolDto getSchool(int id);
+    SchoolDto getById(int id) throws SchoolNotFoundException;
 
-    Page<@NotNull SchoolDto> getAllSchools(Pageable pageable);
+    Page<@NotNull SchoolDto> getAll(Pageable pageable);
 }

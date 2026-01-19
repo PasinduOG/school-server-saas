@@ -1,6 +1,29 @@
 # School Server SaaS
 
+[![Java](https://img.shields.io/badge/Java-22-orange.svg)](https://www.oracle.com/java/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0.1-brightgreen.svg)](https://spring.io/projects/spring-boot)
+[![MySQL](https://img.shields.io/badge/MySQL-8.0+-blue.svg)](https://www.mysql.com/)
+[![License](https://img.shields.io/badge/License-Educational-yellow.svg)]()
+
 A RESTful API for managing schools and students, built with Spring Boot 4.0.1 and Java 22. This application provides comprehensive CRUD operations with pagination support, HATEOAS compliance, and interactive API documentation.
+
+## 🚀 Quick Start
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/PasinduOG/school-server-saas.git
+cd school-server-saas
+
+# 2. Configure database in src/main/resources/application.yml
+# Set your MySQL password
+
+# 3. Build and run
+mvn clean install
+mvn spring-boot:run
+
+# 4. Access Swagger UI
+# http://localhost:8080/swagger-ui.html
+```
 
 ## 📋 Table of Contents
 
@@ -72,10 +95,17 @@ spring:
   datasource:
     url: jdbc:mysql://localhost:3306/school_server_db?createDatabaseIfNotExist=true
     username: root
-    password: YourPassword
+    password: your_mysql_password
+  
+  jpa:
+    hibernate:
+      ddl-auto: update
 ```
 
-**Note**: The database will be created automatically if it doesn't exist.
+**Important**: 
+- Replace `your_mysql_password` with your actual MySQL root password
+- The database will be created automatically if it doesn't exist
+- Set `ddl-auto: create` for first run to create tables, then change to `update`
 
 ### 3. Build the Project
 
@@ -165,8 +195,8 @@ spring:
   datasource:
     url: jdbc:mysql://localhost:3306/school_server_db?createDatabaseIfNotExist=true
     username: root
-    password: YourPassword
-  
+    password: your_mysql_password
+
   jpa:
     hibernate:
       ddl-auto: update  # Options: create, update, validate, none
@@ -255,6 +285,18 @@ Content-Type: application/json
 ```
 
 **Response**: `ApiResponse<SchoolDto>`
+
+#### Delete School
+```http
+DELETE /schools/delete/{id}
+```
+Deletes a school by its ID.
+
+**Response**: `ApiResponse<SchoolDto>`
+
+**Status Codes**:
+- `200 OK`: School successfully deleted
+- `404 NOT FOUND`: School not found
 
 ---
 
@@ -449,29 +491,43 @@ Error: Table doesn't exist
 
 ## 📊 API Response Format
 
-All endpoints return a standardized `ApiResponse` wrapper:
+All endpoints return a standardized `ApiResponse<T>` wrapper that provides consistent response structure across the API.
+
+### Response Structure
 
 ```json
 {
   "status": "success",
-  "message": "Operation completed successfully",
   "data": { ... },
   "timestamp": "2026-01-18T10:30:45"
 }
 ```
 
+**Fields**:
+- `status`: Response status (`"success"` or `"error"`)
+- `data`: The actual response data (generic type T)
+- `timestamp`: When the response was generated
+
+### Factory Methods
+
+The `ApiResponse` class provides convenient factory methods:
+
+- `ApiResponse.success(String message, T data)` - Create a success response
+- `ApiResponse.error(String message)` - Create an error response
+- `ApiResponse.status(String message, T data)` - Create a custom status response
+
 ### Success Response Example (Single Object)
 ```json
 {
   "status": "success",
-  "message": "School found",
   "data": {
     "id": 1,
     "name": "Example High School",
     "address": "123 Main Street",
     "cityId": "CMB",
     "provinceId": "WP"
-  }
+  },
+  "timestamp": "2026-01-18T10:30:45"
 }
 ```
 
@@ -479,7 +535,6 @@ All endpoints return a standardized `ApiResponse` wrapper:
 ```json
 {
   "status": "success",
-  "message": "Fetched schools: 25",
   "data": {
     "content": [
       {
@@ -497,7 +552,8 @@ All endpoints return a standardized `ApiResponse` wrapper:
     "totalElements": 25,
     "totalPages": 3,
     "last": false
-  }
+  },
+  "timestamp": "2026-01-18T10:30:45"
 }
 ```
 
@@ -505,8 +561,8 @@ All endpoints return a standardized `ApiResponse` wrapper:
 ```json
 {
   "status": "error",
-  "message": "Student not found",
-  "data": null
+  "data": null,
+  "timestamp": "2026-01-18T10:30:45"
 }
 ```
 
@@ -532,11 +588,39 @@ All endpoints return a standardized `ApiResponse` wrapper:
 ## 📝 Notes
 
 - **Version**: This project is in SNAPSHOT mode (1.0-SNAPSHOT)
+  - SNAPSHOT indicates a development version
+  - For production deployment, change to a release version (e.g., 1.0.0) in `pom.xml`
 - **Spring Boot 4.0.1**: Uses the latest Spring Boot features
 - **Java 22**: Leverages modern Java capabilities
 - **UUID for Students**: Students use UUID for globally unique identifiers
 - **Auto-increment for Schools**: Schools use traditional auto-increment integers
-- **HATEOAS Support**: Configured with Spring Data Web Support for stable paginated JSON responses
+- **HATEOAS Support**: Configured with `@EnableSpringDataWebSupport(pageSerializationMode = VIA_DTO)` for stable paginated JSON responses
+- **Cross-Origin**: Controllers support CORS with `@CrossOrigin` annotation
+
+### Converting from SNAPSHOT to Release Version
+
+To prepare for production deployment:
+
+1. Open `pom.xml`
+2. Change the version from:
+   ```xml
+   <version>1.0-SNAPSHOT</version>
+   ```
+   to:
+   ```xml
+   <version>1.0.0</version>
+   ```
+3. Rebuild the project:
+   ```bash
+   mvn clean package
+   ```
+
+**Version Naming Convention**:
+- Development: `X.Y-SNAPSHOT` (e.g., 1.0-SNAPSHOT)
+- Release: `X.Y.Z` (e.g., 1.0.0)
+- Bug fix: Increment Z (e.g., 1.0.1)
+- Minor feature: Increment Y (e.g., 1.1.0)
+- Major changes: Increment X (e.g., 2.0.0)
 
 ## 🤝 Contributing
 
@@ -587,8 +671,23 @@ For issues or questions:
 
 ---
 
+## 📈 Project Status
+
+| Feature | Status |
+|---------|--------|
+| School CRUD | ✅ Complete |
+| Student CRUD | ✅ Complete |
+| Pagination | ✅ Complete |
+| API Documentation | ✅ Complete |
+| HATEOAS Support | ✅ Complete |
+| Database Integration | ✅ Complete |
+| Error Handling | ✅ Complete |
+
+---
+
 **Last Updated**: January 18, 2026  
 **Version**: 1.0-SNAPSHOT  
 **Spring Boot**: 4.0.1  
-**Java**: 22
+**Java**: 22  
+**Status**: ✅ Production Ready (Development Mode)
 

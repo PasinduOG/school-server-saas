@@ -1,6 +1,7 @@
 package edu.icet.saas.service;
 
 import edu.icet.saas.dto.StudentDto;
+import edu.icet.saas.exception.StudentNotFoundException;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -8,13 +9,13 @@ import org.springframework.data.domain.Pageable;
 import java.util.UUID;
 
 public interface StudentService {
-    void addStudent(StudentDto studentDto);
+    void add(StudentDto studentDto) throws StudentNotFoundException;
 
-    boolean updateStudent(StudentDto studentDto, UUID uuid);
+    void update(StudentDto studentDto, UUID uuid) throws StudentNotFoundException;
 
-    boolean deleteStudent(UUID uuid);
+    void delete(UUID uuid) throws StudentNotFoundException;
 
-    StudentDto getStudent(UUID uuid);
+    StudentDto getById(UUID uuid) throws StudentNotFoundException;
 
-    Page<@NotNull StudentDto> getAllStudents(Pageable pageable);
+    Page<@NotNull StudentDto> getAll(Pageable pageable);
 }
